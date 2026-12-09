@@ -43,13 +43,13 @@ public class SecurityConfig {
     }
     @Bean SecurityFilterChain chain(HttpSecurity http, SecretKey key, UserRepository users,
             @Value("${app.frontend-origin}") String origin) throws Exception {
-        var cors=new CorsConfiguration(); cors.setAllowedOrigins(List.of(origin));
+        var cors=new CorsConfiguration(); cors.setAllowedOrigins(Arrays.stream(origin.split(",")).map(String::trim).toList());
         cors.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization","Content-Type"));
         var source=new UrlBasedCorsConfigurationSource(); source.registerCorsConfiguration("/**",cors);
         return http.csrf(c->c.disable()).cors(c->c.configurationSource(source))
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a->a.requestMatchers("/api/auth/login","/api/health","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html").permitAll()
+            .authorizeHttpRequests(a->a.requestMatchers("/","/index.html","/assets/**","/login","/patients/**","/enquiries/**","/appointments","/follow-ups","/audit-logs","/users","/api/auth/login","/api/health","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html").permitAll()
                 .requestMatchers("/api/users/me").authenticated().requestMatchers("/api/users/**","/api/audit-logs/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET,"/api/**").authenticated()
                 .requestMatchers("/api/**").hasAnyRole("ADMIN","RECEPTIONIST","COORDINATOR")

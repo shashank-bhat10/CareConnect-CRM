@@ -11,7 +11,7 @@ DATA={}
 def add(table,**values):
     rows=DATA.setdefault(table,[])
     row={'id':len(rows)+1,**values}
-    row.setdefault('created_at','2026-06-01T09:00:00')
+    row.setdefault('created_at','2026-01-01T09:00:00')
     row.setdefault('updated_at',row['created_at'])
     rows.append(row)
     return row
@@ -23,22 +23,29 @@ for i,role in enumerate(roles):
 for i in range(10):
     add('doctors',full_name=f'Synthetic Consultant {i+1:02}',department_id=i%5+1,user_id=3 if i==0 else None)
 for i in range(150):
-    add('patients',full_name=f'Synthetic Patient {i+1:03}',age=RNG.randint(18,85),gender=['FEMALE','MALE','OTHER','UNDISCLOSED'][i%4],phone=f'FAKE-{i+1:08}',email=f'patient{i+1:03}@example.com',city=['Demo North','Demo South','Demo East','Demo West'][i%4],department_id=i%5+1,status='INACTIVE' if i%10==0 else 'ACTIVE',created_at=(ANCHOR-timedelta(days=190-i)).isoformat())
+    add('patients',full_name=f'Synthetic Patient {i+1:03}',age=RNG.randint(18,85),gender=['FEMALE','MALE','OTHER','UNDISCLOSED'][i%4],phone=f'FAKE-{i+1:08}',email=f'patient{i+1:03}@example.com',city=['Demo North','Demo South','Demo East','Demo West'][i%4],department_id=i%5+1,status='INACTIVE' if i%10==0 else 'ACTIVE',created_at=(datetime(2026,2,1,9)+timedelta(hours=i)).isoformat())
+enquiry_states=['NEW','CONTACTED','QUALIFIED','CLOSED','CANCELLED']*30
+RNG.shuffle(enquiry_states)
 for i in range(250):
     patient=DATA['patients'][i%150]
-    status='APPOINTMENT_SCHEDULED' if i<100 else ['NEW','CONTACTED','QUALIFIED','CLOSED','CANCELLED'][i%5]
+    status='APPOINTMENT_SCHEDULED' if i<100 else enquiry_states[i-100]
     created=(ANCHOR-timedelta(days=180-i%175)).isoformat()
     add('enquiries',patient_id=patient['id'],source=['PHONE','WEB','WALK_IN','EMAIL','REFERRAL'][i%5],reason=['Request available service slots','Ask about department hours','Coordinate a follow-up visit'][i%3],department_id=patient['department_id'],assigned_user_id=2,priority=['LOW','NORMAL','HIGH'][i%3],status=status,notes='Fictional service enquiry',closed_at=(ANCHOR-timedelta(days=1)).isoformat() if status in ['CLOSED','CANCELLED'] else None,created_at=created)
+appointment_states=['SCHEDULED','CONFIRMED','COMPLETED','CANCELLED','MISSED']*36
+RNG.shuffle(appointment_states)
 for i in range(180):
     patient=DATA['patients'][i%150]
     # Each appointment has a unique timestamp; converted enquiries retain the patient and department.
-    starts=ANCHOR+timedelta(days=i//10-9,hours=i%10)
-    status=['SCHEDULED','CONFIRMED','COMPLETED','CANCELLED','MISSED'][i%5]
-    add('appointments',patient_id=patient['id'],doctor_id=patient['department_id']+(5 if i%2 else 0),department_id=patient['department_id'],enquiry_id=i+1 if i<100 else None,starts_at=starts.isoformat(),type='FOLLOW_UP' if i%3==0 else 'INITIAL',status=status,notes='Synthetic service appointment',created_at=(starts-timedelta(days=5)).isoformat())
+    status=appointment_states[i]
+    starts=ANCHOR+timedelta(days=(i//10+1)*(1 if status in ['SCHEDULED','CONFIRMED','CANCELLED'] else -1),hours=i%10)
+    created=(datetime.fromisoformat(DATA['enquiries'][i]['created_at'])+timedelta(days=1)) if i<100 else ANCHOR-timedelta(days=25)
+    add('appointments',patient_id=patient['id'],doctor_id=patient['department_id']+(5 if i%2 else 0),department_id=patient['department_id'],enquiry_id=i+1 if i<100 else None,starts_at=starts.isoformat(),type='FOLLOW_UP' if i%3==0 else 'INITIAL',status=status,notes='Synthetic service appointment',created_at=created.isoformat())
 for i in range(300):
     enquiry=DATA['enquiries'][i%250]; patient_id=enquiry['patient_id']
     status=['PENDING','COMPLETED','PENDING','CANCELLED'][i%4]
-    add('follow_ups',patient_id=patient_id,enquiry_id=enquiry['id'],appointment_id=None,assigned_user_id=2,due_at=(ANCHOR+timedelta(days=i%21-10,hours=i%8)).isoformat(),communication_type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],status=status,notes='Synthetic coordination follow-up',completed_at=(ANCHOR-timedelta(days=2)).isoformat() if status=='COMPLETED' else None,created_at=(ANCHOR-timedelta(days=15)).isoformat())
+    created=datetime.fromisoformat(enquiry['created_at'])+timedelta(hours=2)
+    due=max(created+timedelta(days=1),ANCHOR+timedelta(days=i%21-10,hours=i%8))
+    add('follow_ups',patient_id=patient_id,enquiry_id=enquiry['id'],appointment_id=None,assigned_user_id=2,due_at=due.isoformat(),communication_type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],status=status,notes='Synthetic coordination follow-up',completed_at=max(created+timedelta(hours=3),ANCHOR-timedelta(days=2)).isoformat() if status=='COMPLETED' else None,created_at=created.isoformat())
 for i in range(500):
     add('communications',patient_id=i%150+1,user_id=2,type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],notes=f'Synthetic contact {i+1}: shared appointment and service information.',created_at=(ANCHOR-timedelta(hours=500-i)).isoformat())
 for i in range(250):
