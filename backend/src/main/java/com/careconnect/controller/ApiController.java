@@ -33,8 +33,13 @@ public class ApiController {
     private final DashboardService dashboard;
     private final PasswordEncoder encoder;
     private final SecretKey key;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
-    @GetMapping("/health") public Map<String,String> health() { return Map.of("status","UP","data","SYNTHETIC_ONLY"); }
+    @GetMapping("/health") public Map<String,String> health() {
+        try { jdbc.queryForObject("SELECT 1",Integer.class); }
+        catch(org.springframework.dao.DataAccessException ex) { throw new ApiException(503,"Database unavailable"); }
+        return Map.of("status","UP","database","UP","data","SYNTHETIC_ONLY");
+    }
     @PostMapping("/auth/login") public Map<String,Object> login(@Valid @RequestBody Login r) {
         User u=users.findOne((root,q,cb)->cb.equal(root.get("email"),r.email().toLowerCase(Locale.ROOT))).filter(x->x.active).orElseThrow(()->new ApiException(401,"Invalid credentials"));
         if(!encoder.matches(r.password(),u.passwordHash)) throw new ApiException(401,"Invalid credentials");
