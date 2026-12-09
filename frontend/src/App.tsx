@@ -664,8 +664,8 @@ export function ResourcePage({ resource }: { resource: string }) {
   async function action(fn: () => Promise<any>, success: string) {
     setError("");
     try {
-      await fn();
-      setMessage(success);
+      const result = await fn();
+      setMessage(typeof result === "string" ? result : success);
       setRevision((x) => x + 1);
     } catch (e) {
       setError((e as Error).message);
@@ -686,11 +686,9 @@ export function ResourcePage({ resource }: { resource: string }) {
           }),
         ),
       );
-      setMessage(
-        n.status === "FAILED"
-          ? "Mock notification failed. Failure was saved; the workflow remains available."
-          : "Mock notification sent and recorded.",
-      );
+      return n.status === "FAILED"
+        ? "Mock notification failed. Failure was saved; the workflow remains available."
+        : "Mock notification sent and recorded.";
     }, "Notification attempt recorded.");
   }
   return (

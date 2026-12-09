@@ -52,6 +52,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
@@ -64,3 +65,8 @@ jobs:
           python-version: "3.12"
       - run: python scripts/verify_repository.py
       - run: python scripts/generate_seed.py && git diff --exit-code -- data backend/src/main/resources/db/demo
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag careconnect-crm:ci .

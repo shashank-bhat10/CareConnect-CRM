@@ -7,7 +7,7 @@ This log distinguishes defects discovered during implementation from explicit sc
 | D-001 | Browser origin 127.0.0.1 rejected while localhost was allowed | Fixed: configurable comma-separated allowlist defaults to both local development origins | Added CORS integration test; browser login succeeded |
 | D-002 | All-uppercase status labels rendered with spaces between every letter | Fixed: normalize enum labels before camel-case formatting | Actual dashboard and directory inspected |
 | D-003 | Singular enquiry action label read “enquirie” | Fixed: explicit enquiry singular label | Source correction and final build |
-| D-004 | Browser date-time entry could be lost when form state rerendered | Fixed: input event handling and submit-time FormData read | Browser conversion retest required in final check |
+| D-004 | Browser date-time entry could be lost when form state rerendered | Fixed: input event handling and submit-time FormData read | Browser conversion and dated follow-up successfully retested |
 | D-005 | Initial synthetic appointment statuses correlated directly with department | Fixed: deterministic shuffled status distribution | Generator preserves 36 of each status and valid relationships |
 | D-006 | Seed timestamps could precede related patient/parent creation | Fixed: parent-aware synthetic timestamps | Export and deterministic relationship checks |
 | L-001 | No real mail adapter, retry queue, delivery webhook or scheduled reminder runner | Known scope limit | Mock provider disclosed in UI/API/docs |
