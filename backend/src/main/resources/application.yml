@@ -1,0 +1,21 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/careconnect}
+    username: ${DB_USER:careconnect}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    default-property-inclusion: non_null
+app:
+  jwt-secret: ${JWT_SECRET}
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  seed-password: ${SEED_PASSWORD:}
+  notification-provider: mock
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
