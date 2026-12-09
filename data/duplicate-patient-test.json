@@ -1,0 +1,10 @@
+{
+  "full_name": "Synthetic Patient 001",
+  "age": 80,
+  "gender": "FEMALE",
+  "phone": "FAKE-00000001",
+  "email": "patient001@example.com",
+  "city": "Demo North",
+  "department_id": 1,
+  "status": "INACTIVE"
+}
