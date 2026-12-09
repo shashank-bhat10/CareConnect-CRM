@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 public class Requests {
     public record Login(@NotBlank @Email String email,@NotBlank String password) {}
-    public record UserInput(@NotBlank @Size(max=120) String fullName,@NotBlank @Email String email,
+    public record UserInput(@NotBlank @Size(max=120) String fullName,@NotBlank @Email @Pattern(regexp="[a-zA-Z0-9._%+\\-]+@example\\.com",message="Use a reserved example.com address") String email,
         @Size(min=12,max=72) String password,@NotBlank @Pattern(regexp="ADMIN|RECEPTIONIST|DOCTOR|COORDINATOR|MANAGER") String role,Long departmentId,@NotNull Boolean active) {}
     public record PatientInput(@NotBlank @Size(max=120) String fullName,@NotNull @Min(0) @Max(120) Integer age,
         @NotBlank @Pattern(regexp="FEMALE|MALE|OTHER|UNDISCLOSED") String gender,

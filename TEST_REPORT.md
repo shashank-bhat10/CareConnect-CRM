@@ -15,6 +15,7 @@ Verification date: **10 December 2026**, Asia/Kolkata. This report records obser
 | Render Blueprint structure | Validated against Render public JSON Schema |
 | Cloud deployment | Pending Primary Render connection reauthentication; no live URL claimed |
 | Local Docker engine/build | Docker unavailable on PATH; local container build not claimed |
+| GitHub Actions container build | Root multi-stage Dockerfile successfully built on GitHub's Linux runner; backend, frontend and repository jobs also passed |
 | Deterministic generation | Repeated SQL and JSON generation produced identical SHA-256 hashes |
 | Deterministic database reseed | Two empty PostgreSQL schema/seed imports matched across all 10 ordered tables; counts and database doctor/department constraint verified |
 
@@ -22,7 +23,9 @@ Verification date: **10 December 2026**, Asia/Kolkata. This report records obser
 
 Browser verification found an origin mismatch between localhost and 127.0.0.1. The CORS allowlist now accepts both development origins and is configurable; an integration regression test passed. Date-time input handling was hardened after a browser conversion attempt exposed a value synchronization issue. Retesting successfully saved the conversion and a dated follow-up through the actual browser. A Mockito service test verifies persistence/auditing after a provider exception and prevents provider-private details leaking into the response.
 
-Ordered PostgreSQL reseed checksum: `3c42b0acd5500182743bc51ecc1d4248c21422527b009606e33b9912afb70521`. SQL export checksum: `e00ed3cb4f299994200c66ae4e7825a2a48103a3eeeea975cf3fdcf45337c77f`. JSON export checksum: `012135a9da8ccf94bbe09d5d5953fd9d989b148c7e1080187fcd7f9c7c519d51`.
+Ordered PostgreSQL reseed checksum: `d09fc7eda4ac93143e188ff36ccad79649a6c6ab5310ea10df90d6bde839b4a5`. SQL export checksum: `b597a1da3d35d78aa318bebf325497aabb8dcb211aa130085df3e1414b19a12f`. JSON export checksum: `3fe084c5f76ee70b43b8c96d6f6e2906fcfc59e231bf23f654c23c735be480f2`. Export files use explicit LF endings for cross-platform repeatability.
+
+GitHub Actions evidence: [successful workflow including Docker build](https://github.com/shashank-bhat10/CareConnect-CRM/actions/runs/48388972928). Final source commits may have newer verification runs; inspect the main branch checks for the current release.
 
 ## Interpretation
 

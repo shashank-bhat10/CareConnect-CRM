@@ -56,23 +56,25 @@ public class WorkflowService {
     }
     public ResourceDto enquiry(Long id,EnquiryInput r) {
         Enquiry e=id==null?new Enquiry():required(enquiries,id); if(id!=null) scope(e.departmentId);
+        String oldStatus=e.status;
         Patient p=required(patients,r.patientId()); scope(p.departmentId); scope(r.departmentId()); required(departments,r.departmentId()); owner(r.assignedUserId(),r.departmentId());
         if(id!=null && !e.patientId.equals(r.patientId())) throw new ApiException(400,"Enquiry patient cannot be changed");
         if(r.status().equals("APPOINTMENT_SCHEDULED") && (id==null || !appointments.exists((root,q,cb)->cb.equal(root.get("enquiryId"),id)))) throw new ApiException(400,"Use conversion to schedule an appointment");
         e.patientId=r.patientId(); e.source=r.source(); e.reason=r.reason(); e.departmentId=r.departmentId(); e.assignedUserId=r.assignedUserId(); e.priority=r.priority(); e.status=r.status(); e.notes=r.notes();
         e.closedAt=Set.of("CLOSED","CANCELLED").contains(e.status)?BaseEntity.now():null;
-        enquiries.saveAndFlush(e); audit(id==null?"ENQUIRY_CREATED":"ENQUIRY_UPDATED","Enquiry",e.id); return ResourceMapper.dto(e);
+        enquiries.saveAndFlush(e); audit(id==null?"ENQUIRY_CREATED":!Objects.equals(oldStatus,e.status)?"ENQUIRY_STATUS_CHANGED":"ENQUIRY_UPDATED","Enquiry",e.id); return ResourceMapper.dto(e);
     }
     public ResourceDto appointment(Long id,AppointmentInput r) { return ResourceMapper.dto(saveAppointment(id,r,null)); }
     private Appointment saveAppointment(Long id,AppointmentInput r,Long enquiryId) {
         Appointment a=id==null?new Appointment():required(appointments,id); if(id!=null) scope(a.departmentId);
+        boolean rescheduled=id!=null&&!Objects.equals(a.startsAt,r.startsAt());
         Patient p=required(patients,r.patientId()); scope(p.departmentId); scope(r.departmentId());
         Doctor d=required(doctors,r.doctorId()); if(!d.departmentId.equals(r.departmentId())) throw new ApiException(400,"Doctor belongs to another department");
         if(r.startsAt().getMinute()%30!=0 || r.startsAt().getSecond()!=0 || r.startsAt().getNano()!=0) throw new ApiException(400,"Choose a half-hour appointment slot");
         if(!r.status().equals("CANCELLED") && appointments.exists((root,q,cb)->cb.and(cb.equal(root.get("startsAt"),r.startsAt()),cb.notEqual(root.get("status"),"CANCELLED"),cb.or(cb.equal(root.get("doctorId"),r.doctorId()),cb.equal(root.get("patientId"),r.patientId())),id==null?cb.conjunction():cb.notEqual(root.get("id"),id)))) throw new ApiException(409,"Doctor or patient already booked in this slot");
         if(id!=null && !a.patientId.equals(r.patientId())) throw new ApiException(400,"Appointment patient cannot be changed");
         a.patientId=r.patientId(); a.doctorId=r.doctorId(); a.departmentId=r.departmentId(); a.startsAt=r.startsAt(); a.type=r.type(); a.status=r.status(); a.notes=r.notes(); if(enquiryId!=null) a.enquiryId=enquiryId;
-        appointments.saveAndFlush(a); audit(id==null?"APPOINTMENT_CREATED":r.status().equals("CANCELLED")?"APPOINTMENT_CANCELLED":"APPOINTMENT_UPDATED","Appointment",a.id); return a;
+        appointments.saveAndFlush(a); audit(id==null?"APPOINTMENT_CREATED":r.status().equals("CANCELLED")?"APPOINTMENT_CANCELLED":rescheduled?"APPOINTMENT_RESCHEDULED":"APPOINTMENT_UPDATED","Appointment",a.id); return a;
     }
     public ResourceDto convert(Long id,AppointmentInput r) {
         // The unique enquiry_id constraint prevents concurrent duplicate conversions.

@@ -2,7 +2,7 @@
 
 ## Current status
 
-The public GitHub repository was created for this project. Local backend/frontend execution and PostgreSQL migration were verified. Docker is not installed on the local command PATH. Render deployment is prepared as a Blueprint, with structural JSON Schema validation. The selected **Primary** Render connection returned “requires reauthentication” during workspace discovery, so no live cloud deployment URL is asserted.
+The public GitHub repository was created and the application, documentation and CI configuration were pushed. Local backend/frontend execution and PostgreSQL migration were verified. Docker is not installed on the local command PATH, but the full Docker image successfully built on GitHub Actions. Render deployment is prepared as a Blueprint, with structural JSON Schema validation. The selected **Primary** Render connection returned “requires reauthentication” during workspace discovery, so no live cloud deployment URL is asserted.
 
 ## Docker / Compose
 

@@ -30,7 +30,8 @@ for i in range(250):
     patient=DATA['patients'][i%150]
     status='APPOINTMENT_SCHEDULED' if i<100 else enquiry_states[i-100]
     created=(ANCHOR-timedelta(days=180-i%175)).isoformat()
-    add('enquiries',patient_id=patient['id'],source=['PHONE','WEB','WALK_IN','EMAIL','REFERRAL'][i%5],reason=['Request available service slots','Ask about department hours','Coordinate a follow-up visit'][i%3],department_id=patient['department_id'],assigned_user_id=2,priority=['LOW','NORMAL','HIGH'][i%3],status=status,notes='Fictional service enquiry',closed_at=(ANCHOR-timedelta(days=1)).isoformat() if status in ['CLOSED','CANCELLED'] else None,created_at=created)
+    owner={1:4,2:5,3:6,4:7,5:2}[patient['department_id']] if i%3 else 2
+    add('enquiries',patient_id=patient['id'],source=RNG.choice(['PHONE','WEB','WALK_IN','EMAIL','REFERRAL']),reason=['Request available service slots','Ask about department hours','Coordinate a follow-up visit'][i%3],department_id=patient['department_id'],assigned_user_id=owner,priority=RNG.choice(['LOW','NORMAL','HIGH']),status=status,notes='Fictional service enquiry',closed_at=(ANCHOR-timedelta(days=1)).isoformat() if status in ['CLOSED','CANCELLED'] else None,created_at=created)
 appointment_states=['SCHEDULED','CONFIRMED','COMPLETED','CANCELLED','MISSED']*36
 RNG.shuffle(appointment_states)
 for i in range(180):
@@ -45,7 +46,7 @@ for i in range(300):
     status=['PENDING','COMPLETED','PENDING','CANCELLED'][i%4]
     created=datetime.fromisoformat(enquiry['created_at'])+timedelta(hours=2)
     due=max(created+timedelta(days=1),ANCHOR+timedelta(days=i%21-10,hours=i%8))
-    add('follow_ups',patient_id=patient_id,enquiry_id=enquiry['id'],appointment_id=None,assigned_user_id=2,due_at=due.isoformat(),communication_type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],status=status,notes='Synthetic coordination follow-up',completed_at=max(created+timedelta(hours=3),ANCHOR-timedelta(days=2)).isoformat() if status=='COMPLETED' else None,created_at=created.isoformat())
+    add('follow_ups',patient_id=patient_id,enquiry_id=enquiry['id'],appointment_id=None,assigned_user_id=enquiry['assigned_user_id'],due_at=due.isoformat(),communication_type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],status=status,notes='Synthetic coordination follow-up',completed_at=max(created+timedelta(hours=3),ANCHOR-timedelta(days=2)).isoformat() if status=='COMPLETED' else None,created_at=created.isoformat())
 for i in range(500):
     add('communications',patient_id=i%150+1,user_id=2,type=['PHONE','EMAIL','IN_PERSON','SMS'][i%4],notes=f'Synthetic contact {i+1}: shared appointment and service information.',created_at=(ANCHOR-timedelta(hours=500-i)).isoformat())
 for i in range(250):
@@ -71,8 +72,8 @@ for table,rows in DATA.items():
     lines.append(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), (SELECT max(id) FROM {table}));")
 out=ROOT/'backend/src/main/resources/db/demo/seed.sql'
 out.parent.mkdir(parents=True,exist_ok=True)
-out.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+out.write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
 export=ROOT/'data'; export.mkdir(exist_ok=True)
-(export/'synthetic-data.json').write_text(json.dumps(DATA,indent=2)+'\n',encoding='utf-8')
-(export/'duplicate-patient-test.json').write_text(json.dumps({k:v for k,v in DATA['patients'][0].items() if k not in ['id','created_at','updated_at']},indent=2)+'\n',encoding='utf-8')
+(export/'synthetic-data.json').write_text(json.dumps(DATA,indent=2)+'\n',encoding='utf-8',newline='\n')
+(export/'duplicate-patient-test.json').write_text(json.dumps({k:v for k,v in DATA['patients'][0].items() if k not in ['id','created_at','updated_at']},indent=2)+'\n',encoding='utf-8',newline='\n')
 print(json.dumps({k:len(v) for k,v in DATA.items()}))

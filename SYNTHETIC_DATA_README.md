@@ -33,6 +33,8 @@ Every doctor belongs to a department; every appointment references an existing p
 
 Baseline dashboard: 135 active patients, 30 NEW enquiries, 72 scheduled/confirmed appointments, 36 completed, and 36 missed. There are 50 enquiries per department. Overdue counts depend on the current clock; use the dashboard's asOf time when discussing them. Interactive smoke checks add review fixtures, so an exercised database differs from the untouched export.
 
+Enquiry channels and priorities are varied with the fixed RNG. Ownership is shared between reception and the corresponding department coordinator, and follow-ups inherit their enquiry owner. This supports meaningful owner-filtered worklists rather than assigning every activity to one user.
+
 ## Fresh seed and reset
 
 Flyway creates schema first. The `demo` profile seeds only if users are absent, then activates the eight accounts using the environment SEED_PASSWORD. Without demo profile, no seed is inserted. Directly importing SQL leaves hashes disabled until deliberate credential provisioning.
